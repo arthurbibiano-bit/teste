@@ -1,0 +1,267 @@
+
+ <!DOCTYPE html>
+ <html lang="pt-BR">
+ <head>
+     <meta charset="UTF-8">
+     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <link rel="stylesheet" href="estilo.css">
+     <title>Formulário de Cadastro</title>
+ 
+ </head>
+ <body>
+    <div class="container">
+        <h1>📋 Cadastro</h1>
+        
+        <form id="formulario">
+         
+            <div class="form-group">
+                <label for="nome">Nome Completo *</label>
+                <input type="text" id="nome" name="nome" placeholder="João Silva">
+                <div class="error-message" id="erro-nome">Digite um nome válido (mínimo 3 caracteres)</div>
+            </div>
+            
+            <!-- Email e Idade em uma linha -->
+            <div class="row">
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input type="email" id="email" name="email" placeholder="seu@email.com">
+                    <div class="error-message" id="erro-email">Digite um email válido</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="idade">Idade *</label>
+                    <input type="number" id="idade" name="idade" placeholder="25" min="18" max="120">
+                    <div class="error-message" id="erro-idade">Deve ter 18 anos ou mais</div>
+                </div>
+            </div>
+            
+            <!-- Telefone e Gênero -->
+            <div class="row">
+                <div class="form-group">
+                    <label for="telefone">Telefone *</label>
+                    <input type="tel" id="telefone" name="telefone" placeholder="(11) 98765-4321">
+                    <div class="error-message" id="erro-telefone">Digite um telefone válido (11 dígitos)</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="genero">Gênero</label>
+                    <select id="genero" name="genero">
+                        <option value="">Selecione...</option>
+                        <option value="masculino">Masculino</option>
+                        <option value="feminino">Feminino</option>
+                        <option value="outro">Outro</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Cpf e Data Nascimento -->
+            <div class="row">
+                <div class="form-group">
+                    <label for="cpf">CPF *</label>
+                    <input type="text" id="cpf" name="cpf" placeholder="000.000.000-00">
+                    <div class="error-message" id="erro-cpf">Digite um CPF válido (11 dígitos)</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="datanascimento">Data de Nascimento</label>
+                    <input type="date" id="datanascimento" name="datanascimento">
+                </div>
+            </div>
+            
+            <!-- Senha e Confirmar Senha -->
+            <div class="row">
+                <div class="form-group">
+                    <label for="senha">Senha *</label>
+                    <input type="password" id="senha" name="senha" placeholder="Digite uma senha forte">
+                    <div class="error-message" id="erro-senha">Mínimo 8 caracteres, 1 maiúscula, 1 número e 1 caractere especial</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirma-senha">Confirmar Senha *</label>
+                    <input type="password" id="confirma-senha" name="confirma-senha" placeholder="Confirme a senha">
+                    <div class="error-message" id="erro-confirma-senha">As senhas não coincidem</div>
+                </div>
+            </div>
+            
+            <!-- Mensagem -->
+            <div class="form-group">
+                <label for="mensagem">Mensagem (Opcional)</label>
+                <textarea id="mensagem" name="mensagem" rows="4" placeholder="Digite sua mensagem..."></textarea>
+            </div>
+            
+            <!-- Termos -->
+            <div class="form-group checkbox-group">
+                <input type="checkbox" id="termos" name="termos">
+                <label for="termos">Aceito os termos e condições *</label>
+            </div>
+            <div class="error-message" id="erro-termos">Você deve aceitar os termos</div>
+            
+            <!-- Botão Enviar -->
+            <button type="submit">Cadastrar</button>
+            <button type="reset" style="background: #95a5a6;">Limpar</button>
+        </form>
+        
+        <!-- Resultado -->
+        <div class="resultado" id="resultado">
+            <h3>✓ Cadastro Realizado com Sucesso!</h3>
+            <p><strong>Nome:</strong> <span id="resultado-nome"></span></p>
+            <p><strong>Email:</strong> <span id="resultado-email"></span></p>
+            <p><strong>Idade:</strong> <span id="resultado-idade"></span></p>
+            <p><strong>Telefone:</strong> <span id="resultado-telefone"></span></p>
+            <p><strong>Gênero:</strong> <span id="resultado-genero"></span></p>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('formulario');
+        const resultado = document.getElementById('resultado');
+
+        // Validação de Email
+        function validarEmail(email) {
+            const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return regex.test(email);
+        }
+
+        // Validação de Telefone (11 dígitos)
+        function validarTelefone(telefone) {
+            const regex = /^(\(?\d{2}\)?\s?)?\d{4,5}-?\d{4}$|^\d{11}$/;
+            return regex.test(telefone.replace(/\D/g, ''));
+        }
+
+        // Validação de CPF
+        function validarCPF(cpf) {
+            const digitos = cpf.replace(/\D/g, '');
+            return digitos.length === 11;
+        }
+
+        // Validação de Senha Forte
+        function validarSenha(senha) {
+            const regex = /^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+            return regex.test(senha);
+        }
+
+        // Função para mostrar erro
+        function mostrarErro(idCampo, idErro) {
+            const campo = document.getElementById(idCampo);
+            campo.classList.add('error');
+            document.getElementById(idErro).classList.add('show');
+            return false;
+        }
+
+        // Função para limpar erro
+        function limparErro(idCampo, idErro) {
+            const campo = document.getElementById(idCampo);
+            campo.classList.remove('error');
+            document.getElementById(idErro).classList.remove('show');
+        }
+
+        // Eventos de input para limpar erro em tempo real
+        document.querySelectorAll('input, select, textarea').forEach(campo => {
+            campo.addEventListener('input', function() {
+                const idErro = 'erro-' + this.name;
+                const erroElement = document.getElementById(idErro);
+                if (erroElement) {
+                    limparErro(this.id, idErro);
+                }
+            });
+        });
+
+        document.getElementById('termos').addEventListener('change', function() {
+            limparErro('termos', 'erro-termos');
+        });
+
+        // Validação ao enviar
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            let valido = true;
+
+            // Validar Nome
+            const nome = document.getElementById('nome').value.trim();
+            if (nome.length < 3) {
+                valido = mostrarErro('nome', 'erro-nome') && valido;
+            } else {
+                limparErro('nome', 'erro-nome');
+            }
+
+            // Validar Email
+            const email = document.getElementById('email').value.trim();
+            if (!validarEmail(email)) {
+                valido = mostrarErro('email', 'erro-email') && valido;
+            } else {
+                limparErro('email', 'erro-email');
+            }
+
+            // Validar Idade
+            const idade = parseInt(document.getElementById('idade').value);
+            if (isNaN(idade) || idade < 18) {
+                valido = mostrarErro('idade', 'erro-idade') && valido;
+            } else {
+                limparErro('idade', 'erro-idade');
+            }
+
+            // Validar Telefone
+            const telefone = document.getElementById('telefone').value.trim();
+            if (!validarTelefone(telefone)) {
+                valido = mostrarErro('telefone', 'erro-telefone') && valido;
+            } else {
+                limparErro('telefone', 'erro-telefone');
+            }
+
+            // Validar CPF
+            const cpf = document.getElementById('cpf').value.trim();
+            if (!validarCPF(cpf)) {
+                valido = mostrarErro('cpf', 'erro-cpf') && valido;
+            } else {
+                limparErro('cpf', 'erro-cpf');
+            }
+
+            // Validar Senha
+            const senha = document.getElementById('senha').value;
+            if (!validarSenha(senha)) {
+                valido = mostrarErro('senha', 'erro-senha') && valido;
+            } else {
+                limparErro('senha', 'erro-senha');
+            }
+
+            // Validar Confirmação de Senha
+            const confirmasenha = document.getElementById('confirma-senha').value;
+            if (senha !== confirmasenha) {
+                valido = mostrarErro('confirma-senha', 'erro-confirma-senha') && valido;
+            } else {
+                limparErro('confirma-senha', 'erro-confirma-senha');
+            }
+
+            // Validar Termos
+            if (!document.getElementById('termos').checked) {
+                document.getElementById('erro-termos').classList.add('show');
+                valido = false;
+            } else {
+                document.getElementById('erro-termos').classList.remove('show');
+            }
+
+            // Se tudo estiver válido
+            if (valido) {
+                // Preencher resultado
+                document.getElementById('resultado-nome').textContent = nome;
+                document.getElementById('resultado-email').textContent = email;
+                document.getElementById('resultado-idade').textContent = idade;
+                document.getElementById('resultado-telefone').textContent = telefone;
+                const genero = document.getElementById('genero').value || 'Não informado';
+                document.getElementById('resultado-genero').textContent = genero;
+
+                // Mostrar resultado
+                resultado.classList.add('show');
+                
+                // Limpar formulário
+                form.reset();
+                
+                // Auto hide após 5 segundos
+                setTimeout(() => {
+                    resultado.classList.remove('show');
+                }, 5000);
+            }
+        });
+    </script>
+ </body>
+ </html>
